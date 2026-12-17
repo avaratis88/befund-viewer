@@ -97,8 +97,13 @@ a.knopf:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
 .kopf h2{margin-bottom:.2rem}
 td,th{word-break:normal;overflow-wrap:anywhere}
 @media(max-width:600px){html{font-size:19px}main{padding:.6rem}.karte{padding:.8rem}.inhalt{padding:.8rem .4rem .2rem}}
+mark.such.aktiv{background:#ff9f1a;outline:2px solid #c25e00}
+#tnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem .7rem calc(.5rem + env(safe-area-inset-bottom));background:#1f5f8b;color:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+#tnav[hidden]{display:none}
+#tnav button{font:inherit;font-size:1rem;padding:.55rem .8rem;border:0;border-radius:.6rem;background:#fff;color:#1f5f8b;font-weight:600}
+#tnav span{font-size:.95rem;text-align:center;flex:1}
 mark.such{background:#ffe94d;color:inherit;padding:0 .05em;border-radius:.15em}
-@media print{mark.such{background:none}.suche,.werkzeuge,.modus,button.zu,.auf{display:none!important}details.bef{page-break-inside:auto}}`;
+@media print{mark.such{background:none}#tnav{display:none!important}.suche,.werkzeuge,.modus,button.zu,.auf{display:none!important}details.bef{page-break-inside:auto}}`;
 const html=`<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -113,7 +118,7 @@ const html=`<!DOCTYPE html>
 <main>
 <input type="radio" name="modus" id="m-laie" class="mr" checked><input type="radio" name="modus" id="m-profi" class="mr">
 <div class="modus" role="group" aria-label="Darstellung"><label for="m-laie" class="ml">Einfach erklärt</label><label for="m-profi" class="mp">Professionell</label></div>
-<div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option>${BEREICHE.map(x=>'<option>'+esc(x)+'</option>').join('')}</select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option>${JAHRE.map(x=>'<option>'+x+'</option>').join('')}</select></div><p id="treffer" aria-live="polite"></p></div>
+<div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div id="tnav" hidden><button type="button" id="t-vor" aria-label="Voriger Treffer">◀ Voriger</button><span id="t-zahl" aria-live="polite"></span><button type="button" id="t-nach" aria-label="Nächster Treffer">Nächster ▶</button></div><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option>${BEREICHE.map(x=>'<option>'+esc(x)+'</option>').join('')}</select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option>${JAHRE.map(x=>'<option>'+x+'</option>').join('')}</select></div><p id="treffer" aria-live="polite"></p></div>
 <p>Tippen Sie auf eine Zeile, um den Befund zu öffnen. Nochmal tippen schließt ihn. Der neueste steht oben.</p>
 ${DIAGNOSEN.length?DIA.app(DIAGNOSEN):''}
 ${LABOR.length?KUM.app(LABOR):''}
@@ -151,6 +156,26 @@ ${uebersicht}
       t.parentNode.replaceChild(frag,t);
     });
   }
+  var treffer=[],tpos=-1,tnav=document.getElementById('tnav'),tzahl=document.getElementById('t-zahl'),sprungTimer=null;
+  function sichtbar(m){return m.getClientRects().length>0;}
+  function anzeigen(m){var e=m.parentNode;while(e&&e!==document.body){if(e.tagName==='DETAILS'&&!e.open)e.open=true;e=e.parentNode;}}
+  function springe(r){
+    if(!treffer.length)return;
+    for(var v=0;v<treffer.length;v++){
+      tpos=(tpos+r+treffer.length)%treffer.length;var m=treffer[tpos];
+      if(m.closest('details.bef[hidden]'))continue;
+      anzeigen(m);if(!sichtbar(m))continue;
+      treffer.forEach(function(x){x.classList.remove('aktiv');});m.classList.add('aktiv');
+      try{m.scrollIntoView({block:'center'});}catch(e){m.scrollIntoView();}
+      tzahl.textContent='Treffer '+(tpos+1)+' von '+treffer.length;return;
+    }
+  }
+  function trefferNeu(w){
+    treffer=[].slice.call(document.querySelectorAll('mark.such')).filter(function(m){return !m.closest('details.bef[hidden]');});
+    tpos=-1;tnav.hidden=!treffer.length;tzahl.textContent=treffer.length?treffer.length+' Treffer':'';
+  }
+  document.getElementById('t-nach').addEventListener('click',function(){springe(1);});
+  document.getElementById('t-vor').addEventListener('click',function(){springe(-1);});
   var letzte=null;
   function filtern(){
     var v=q.value+'|'+fber.value+'|'+fjahr.value;if(v===letzte)return;letzte=v;v=q.value;
@@ -160,10 +185,11 @@ ${uebersicht}
     keine.hidden=n>0;
     info.textContent=(w.length||fb||fj)?(n===1?'1 Befund passt':n+' von '+befs.length+' Befunden passen'):'';
     if((w.length||fb||fj)&&n===1)einer.open=true;
-    markieren(w);
+    markieren(w);trefferNeu(w);
+    clearTimeout(sprungTimer);if(treffer.length)sprungTimer=setTimeout(function(){if(tpos<0)springe(1);},1200);
   }
   ['input','keyup','search','change','compositionend','paste','cut'].forEach(function(e){q.addEventListener(e,function(){setTimeout(filtern,0);});});
-  form.addEventListener('submit',function(e){e.preventDefault();letzte=null;filtern();q.blur();});
+  form.addEventListener('submit',function(e){e.preventDefault();letzte=null;filtern();q.blur();clearTimeout(sprungTimer);tpos=-1;springe(1);});
   setInterval(function(){if(document.activeElement===q)filtern();},400);
   befs.forEach(function(d){
     var s=d.querySelector('summary'),zu=d.querySelector('button.zu');

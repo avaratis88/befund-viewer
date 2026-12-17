@@ -17,7 +17,7 @@ if(!bedien.startsWith('(function(){')||!bedien.endsWith('})();')) throw new Erro
 bedien='function startBedienung(){'+bedien.slice('(function(){'.length,-'})();'.length)+'}';
 const core="function erzeugeSeite(PERSON,BEFUNDE,LABOR,DIAGNOSEN){\nconst KUM="+mod('kumulativ.js')+";\nconst DIA="+mod('diagnosen.js')+";\n"+renderCode+
  "\nreturn {BEREICHE:BEREICHE,JAHRE:JAHRE,html:(DIAGNOSEN.length?DIA.app(DIAGNOSEN):'')+(LABOR.length?KUM.app(LABOR):'')+uebersicht};}";
-const viewer=`<!DOCTYPE html>
+let viewer=`<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -62,12 +62,13 @@ const viewer=`<!DOCTYPE html>
 <p>Wenn es eine neue Befund-Datei gibt: ganz unten auf „Neue Befund-Datei laden“ tippen und Schritt 2 wiederholen.</p>
 </section>
 <div id="app" hidden>
+<p id="aktualhinweis" class="hinweis" hidden></p>
 <input type="radio" name="modus" id="m-laie" class="mr" checked><input type="radio" name="modus" id="m-profi" class="mr">
 <div class="modus" role="group" aria-label="Darstellung"><label for="m-laie" class="ml">Einfach erklärt</label><label for="m-profi" class="mp">Professionell</label></div>
-<div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option></select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option></select></div><p id="treffer" aria-live="polite"></p></div>
+<div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div id="tnav" hidden><button type="button" id="t-vor" aria-label="Voriger Treffer">◀ Voriger</button><span id="t-zahl" aria-live="polite"></span><button type="button" id="t-nach" aria-label="Nächster Treffer">Nächster ▶</button></div><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option></select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option></select></div><p id="treffer" aria-live="polite"></p></div>
 <p>Tippen Sie auf eine Zeile, um den Befund zu öffnen. Nochmal tippen schließt ihn. Der neueste steht oben.</p>
 <div id="inhalt"></div>
-<div id="verwalten"><p class="klein" id="standinfo"></p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
+<div id="verwalten"><p class="klein" id="standinfo"></p><p class="klein">Seitenversion __VERSION__ · aktualisiert sich beim Öffnen automatisch.</p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
 </div>
 </main>
 <footer>Diese Seite fasst Arztbriefe in einfacher Sprache zusammen. Sie ersetzt kein Gespräch mit Ihren Ärztinnen und Ärzten. Maßgeblich ist immer das Original-Dokument im Ordner.</footer>
@@ -90,11 +91,16 @@ ${bedien}
     document.getElementById('inhalt').innerHTML=s.html;
     var p=d.PERSON||{};document.getElementById('person').textContent=(p.name||'')+(p.geboren?', geboren am '+p.geboren:'');
     document.getElementById('standinfo').textContent='Befunde gespeichert auf diesem Gerät'+(d.stand?' (Stand der Datei: '+d.stand+')':'')+'.';
+    var hw=null;try{hw=sessionStorage.getItem('mb-hinweis');sessionStorage.removeItem('mb-hinweis');}catch(e){}
+    if(hw){var hp=document.getElementById('aktualhinweis');hp.textContent=hw;hp.hidden=false;}
     laden.hidden=true;app.hidden=false;startBedienung();
   }
   function uebernehmen(t){
     fehler.hidden=true;var d;
     try{d=pruefen(t);}catch(e){fehler.textContent=e.message;fehler.hidden=false;return;}
+    var alt=null;try{alt=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    var hinweis=!alt?'Befunde geladen'+(d.stand?' (Stand '+d.stand+')':'')+'.':(alt.stand&&d.stand&&alt.stand===d.stand?'Hinweis: Diese Datei hat denselben Stand ('+d.stand+') wie die bisher gespeicherte. Sie wurde trotzdem übernommen.':'Befunde aktualisiert: Stand '+(alt.stand||'unbekannt')+' → '+(d.stand||'unbekannt')+'.');
+    try{sessionStorage.setItem('mb-hinweis',hinweis);}catch(e){}
     var gespeichert=false;try{localStorage.setItem(KEY,JSON.stringify(d));gespeichert=localStorage.getItem(KEY)!==null;}catch(e){}
     if(gespeichert){location.reload();}else{zeigen(d);var si=document.getElementById('standinfo');si.textContent='Hinweis: Dieser Browser erlaubt kein Speichern. Die Datei muss beim nächsten Öffnen erneut geladen werden.';}
   }
@@ -109,6 +115,9 @@ ${bedien}
     if(!window.confirm('Alle Befunde von diesem Gerät löschen? Die Befund-Datei selbst bleibt erhalten.'))return;
     try{localStorage.removeItem(KEY);}catch(e){}location.reload();
   });
+  if('serviceWorker' in navigator){var sw=navigator.serviceWorker,hatte=!!sw.controller,neu=false;
+    sw.addEventListener('controllerchange',function(){if(!hatte||neu)return;neu=true;location.reload();});
+    sw.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update();});}).catch(function(){});}
   var roh=null;try{roh=localStorage.getItem(KEY);}catch(e){}
   if(roh){try{zeigen(pruefen(roh));return;}catch(e){}}
   laden.hidden=false;
@@ -116,7 +125,18 @@ ${bedien}
 </script>
 </body>
 </html>`;
+const VERSION=new Date().toISOString().slice(0,10).split('-').reverse().join('.')+'-'+require('crypto').createHash('sha1').update(viewer).digest('hex').slice(0,6);
+viewer=viewer.replace('__VERSION__',VERSION);
 fs.writeFileSync(DIR+'viewer/index.html',viewer);
+// Service Worker: Network-first, Cache nur als Offline-Rückfall; enthält nie Befunddaten (die liegen nur im localStorage)
+fs.writeFileSync(DIR+'viewer/sw.js',`const CACHE='bv-${VERSION}';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bv-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const k=r.clone();caches.open(CACHE).then(c=>c.put(e.request,k));}return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true})));});
+`);
+console.log('Version',VERSION);
 fs.writeFileSync(DIR+'viewer/manifest.webmanifest',JSON.stringify({name:"Meine Befunde",short_name:"Befunde",start_url:"./",scope:"./",display:"standalone",background_color:"#ffffff",theme_color:"#1f5f8b",lang:"de",icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]},null,1));
 // Datenschutz-Prüfung: keine Personendaten im Viewer
 const verboten=[D.PERSON.name,D.PERSON.geboren,...D.PERSON.name.split(' '),D.PERSON.geboren.slice(-4)];
