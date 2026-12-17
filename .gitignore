@@ -1,0 +1,7 @@
+# Gesundheitsdaten gehören nie in dieses öffentliche Repo
+*.json
+!manifest.webmanifest
+*.txt
+*.pdf
+Meine-Befunde*.html
+artifact/
