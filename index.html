@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Befunde">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f5f8b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Meine Befunde</title>
+<style>
+  :root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#1d1d1b;--muted:#55534e;--line:#dcd8cf;--accent:#1f5f8b;--ok:#2e6b3a;--okbg:#e9f3ea;--note:#fff6dc;}
+  *{box-sizing:border-box}
+  html{font-size:21px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  body.gross{font-size:1.2rem}
+  header{background:var(--accent);color:#fff;padding:1rem 1.2rem}
+  header h1{margin:0;font-size:1.6rem}
+  header p{margin:.2rem 0 0;opacity:.9}
+  main{max-width:46rem;margin:0 auto;padding:1rem}
+  .werkzeuge{display:flex;gap:.6rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+  button{font:inherit;font-size:1rem;padding:.6rem 1rem;border-radius:.6rem;border:2px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;min-height:3rem}
+  button.primaer{background:var(--accent);color:#fff}
+  button:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+  .liste{list-style:none;padding:0;margin:0}
+  .eintrag{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem;margin-bottom:1rem;cursor:pointer}
+  .eintrag:hover{border-color:var(--accent)}
+  .eintrag h2{margin:0 0 .2rem;font-size:1.25rem;color:var(--accent)}
+  .eintrag .datum{color:var(--muted)}
+  .eintrag .kurz{margin:.5rem 0 0}
+  .karte{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:1rem 1.2rem;margin-bottom:1rem}
+  .karte h2{margin-top:0;font-size:1.3rem}
+  h3{font-size:1.15rem;margin:1.2rem 0 .4rem}
+  .ergebnis{background:var(--okbg);border-left:8px solid var(--ok);padding:1rem;border-radius:.5rem;font-size:1.1rem}
+  .hinweis{background:var(--note);border-left:8px solid #d9a400;padding:.8rem 1rem;border-radius:.5rem}
+  dl{margin:0}
+  dt{font-weight:700;margin-top:.6rem}
+  dd{margin:0}
+  ul.punkte li{margin-bottom:.4rem}
+  details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:.5rem 0}
+  th,td{text-align:left;padding:.4rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+  tr.auff td{background:#fdecea;font-weight:600}
+  .etikett{display:inline-block;background:#6b4a8b;color:#fff;border-radius:.4rem;padding:.1rem .6rem;font-size:.85rem;margin-bottom:.3rem}
+  .fach{color:var(--muted);font-size:.9rem}
+  footer{max-width:46rem;margin:0 auto;padding:1rem;color:var(--muted);font-size:.9rem}
+  @media print{header,.werkzeuge,footer{display:none} body{background:#fff} .karte,.eintrag{border:1px solid #999}}
+
+[hidden]{display:none!important}
+.unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mr{position:absolute;opacity:0;pointer-events:none}
+.modus{display:flex;gap:.4rem;margin:.4rem 0 .2rem}
+.modus label{flex:1;text-align:center;padding:.7rem .5rem;border:2px solid var(--accent);border-radius:.6rem;font-weight:700;color:var(--accent);background:#fff;cursor:pointer;min-height:3rem}
+#m-laie:checked~.modus .ml,#m-profi:checked~.modus .mp{background:var(--accent);color:#fff}
+#m-laie:focus-visible~.modus .ml,#m-profi:focus-visible~.modus .mp{outline:4px solid #f2b705}
+#m-laie:checked~#liste .nurprofi,#m-profi:checked~#liste .nurlaie{display:none}
+#m-profi:checked~#liste .fach{color:var(--ink);font-size:1rem}
+.suche{position:relative;top:0;z-index:5;background:var(--bg);padding:.6rem 0;margin:0 -.2rem}
+.suche form{display:flex;gap:.4rem}
+.suche input{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:.7rem .9rem;border:3px solid var(--accent);border-radius:.7rem;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+.suche input:focus{outline:4px solid #f2b705}
+
+.filter{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;margin-top:.5rem}.filter label{font-weight:700;font-size:.95rem}.filter select{font:inherit;font-size:1rem;min-height:2.8rem;padding:.3rem .5rem;border:2px solid var(--accent);border-radius:.6rem;background:#fff;color:var(--ink);flex:1;min-width:8rem}
+.ber{display:inline-block;background:#e3eef6;color:var(--accent);border-radius:.4rem;padding:0 .4rem;font-size:.8rem;font-weight:700;margin-right:.3rem}
+#treffer{color:var(--muted);margin:.3rem 0 0;font-size:.95rem;min-height:1.2em}
+.kopfzeile,.zeile{display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(0,.8fr) 1.6rem;gap:.6rem;align-items:start}
+.kopfzeile{background:#eef3f7;border:2px solid var(--line);border-radius:.8rem .8rem 0 0;padding:.5rem .7rem;font-weight:700;font-size:.9rem}
+.kopfzeile span:last-child{grid-column:3/5}
+#liste{border:2px solid var(--line);border-top:0;border-radius:0 0 .8rem .8rem;background:var(--card);margin-bottom:1.5rem}
+details.bef{border-top:1px solid var(--line)}
+details.bef:first-child{border-top:0}
+details.bef>summary{scroll-margin-top:7rem;display:block;list-style:none;cursor:pointer;padding:.8rem .7rem;-webkit-tap-highlight-color:rgba(31,95,139,.2)}
+details.bef>summary::-webkit-details-marker{display:none}
+details.bef>summary::marker{content:""}
+details.bef>summary:hover{background:#f2f7fb}
+details.bef>summary:focus-visible{outline:4px solid #f2b705;outline-offset:-4px}
+details.bef[open]>summary{background:#e3eef6;border-bottom:2px solid var(--accent)}
+.zeile .d{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.zeile .t b{display:block;color:var(--accent);font-size:1.05rem}
+.zeile .t .datum{display:block;color:var(--muted);font-size:.9rem}
+.zeile .kw{font-size:.85rem;color:var(--muted)}
+.zeile .auf::before{content:"▸";display:block;color:var(--accent);font-size:1.3rem;line-height:1;transition:transform .15s}
+details.bef[open] .zeile .auf::before{transform:rotate(90deg)}
+.inhalt{padding:1rem .7rem .3rem;background:var(--bg)}
+mark{background:#ffe066;color:inherit}
+@media(max-width:600px){.kopfzeile{display:none}#liste{border-top:2px solid var(--line);border-radius:.8rem}.zeile{grid-template-columns:minmax(0,1fr) 1.4rem;gap:.1rem .5rem}.zeile .d,.zeile .t,.zeile .kw{grid-column:1}.zeile .auf{grid-column:2;grid-row:1/4;align-self:center}}
+button.zu{font-size:.95rem}
+.mailknoepfe{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .5rem}
+a.knopf{display:inline-flex;align-items:center;min-height:3rem;padding:.6rem 1rem;border:2px solid var(--accent);border-radius:.6rem;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+a.knopf:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+.klein{font-size:.9rem;color:var(--muted);margin:.3rem 0}
+@media print{.mailbox{display:none!important}}
+.kopf h2{margin-bottom:.2rem}
+td,th{word-break:normal;overflow-wrap:anywhere}
+@media(max-width:600px){html{font-size:19px}main{padding:.6rem}.karte{padding:.8rem}.inhalt{padding:.8rem .4rem .2rem}}
+@media print{.suche,.werkzeuge,.modus,button.zu,.auf{display:none!important}details.bef{page-break-inside:auto}}
+details.kumbox{border:2px solid var(--accent,#1f5f8b);border-radius:.6rem;margin:.6rem 0 1rem;background:#fff}
+details.kumbox>summary{list-style:none;cursor:pointer;padding:.6rem .7rem}
+details.kumbox>summary::-webkit-details-marker{display:none}
+details.kumbox .inhalt{padding:0 .6rem .8rem}
+.kumscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid #ccd}
+table.kum{border-collapse:collapse;font-size:.74rem;min-width:100%}
+table.kum th,table.kum td{border:1px solid #d5d9e0;padding:.25rem .35rem;vertical-align:top;text-align:left;white-space:nowrap}
+table.kum thead th{background:#eef3f8;position:sticky;top:0}
+table.kum th.p{position:sticky;left:0;background:#f7f9fb;white-space:normal;min-width:7rem;max-width:8rem;font-weight:600;z-index:1}
+table.kum tr.g th{background:#dde8f2;text-align:left;font-size:.85rem}
+table.kum td .v{display:block;font-weight:600}
+table.kum td .r{display:block;font-size:.72rem;color:#555}
+table.kum td.mk{background:#fff4e0}
+table.kum td.leer{color:#bbb;text-align:center}
+ul.kq{font-size:.8rem;padding-left:1.1rem}
+
+ul.dg{padding-left:1.1rem;margin:.2rem 0 .8rem}
+ul.dg li{margin:.35rem 0}
+ul.dg .dt{display:block}
+ul.dg .dm{display:block;font-size:.8em;color:#555}
+
+#laden{background:#fff;border:2px solid var(--accent,#1f5f8b);border-radius:.8rem;padding:1rem;margin:1rem 0}
+#laden h2{margin-top:0}
+#laden .knopf,#verwalten button{display:block;width:100%;text-align:center;padding:.9rem;font:inherit;font-weight:700;border-radius:.6rem;border:2px solid var(--accent,#1f5f8b);background:var(--accent,#1f5f8b);color:#fff;margin:.6rem 0;cursor:pointer}
+#verwalten button{background:#fff;color:var(--accent,#1f5f8b)}
+#laden textarea{width:100%;height:7rem;font:inherit;font-size:.85rem;box-sizing:border-box}
+#laden .fehler{color:#a00;font-weight:700}
+#dateiwahl{position:absolute;opacity:0;width:1px;height:1px}
+#verwalten{margin:2rem 0 1rem;border-top:1px solid #ccc;padding-top:1rem}
+</style>
+</head>
+<body id="start">
+<header><h1>Meine Befunde</h1><p id="person"></p></header>
+<main>
+<noscript><p class="hinweis">Diese Seite braucht JavaScript. Bitte in Safari oder Chrome öffnen (nicht in der Dateivorschau).</p></noscript>
+<section id="laden" hidden>
+<h2>Kurzanleitung</h2>
+<p>Diese Seite enthält selbst keine Befunde. Die Befunde kommen aus Ihrer Befund-Datei (Meine-Befunde-Daten.json) und bleiben danach nur auf diesem Gerät gespeichert. Sie werden nicht ins Internet geschickt.</p>
+<h2>1. Zum Home-Bildschirm hinzufügen</h2>
+<p>In Safari unten auf „Teilen“ (Quadrat mit Pfeil) tippen, dann „Zum Home-Bildschirm“. Danach die Seite immer über das neue Symbol „Befunde“ öffnen.</p>
+<h2>2. Befunde laden (einmalig)</h2>
+<textarea id="einfuegen" placeholder="Kompletten Inhalt der Befund-Datei hier einfügen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<button type="button" class="knopf" id="b-einfuegen">Übernehmen</button>
+<label class="knopf" for="dateiwahl">Oder: Befund-Datei laden (.json)</label>
+<input type="file" id="dateiwahl">
+<p id="ladefehler" class="fehler" hidden></p>
+<h2>3. Neue Befunde</h2>
+<p>Wenn es eine neue Befund-Datei gibt: ganz unten auf „Neue Befund-Datei laden“ tippen und Schritt 2 wiederholen.</p>
+</section>
+<div id="app" hidden>
+<input type="radio" name="modus" id="m-laie" class="mr" checked><input type="radio" name="modus" id="m-profi" class="mr">
+<div class="modus" role="group" aria-label="Darstellung"><label for="m-laie" class="ml">Einfach erklärt</label><label for="m-profi" class="mp">Professionell</label></div>
+<div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option></select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option></select></div><p id="treffer" aria-live="polite"></p></div>
+<p>Tippen Sie auf eine Zeile, um den Befund zu öffnen. Nochmal tippen schließt ihn. Der neueste steht oben.</p>
+<div id="inhalt"></div>
+<div id="verwalten"><p class="klein" id="standinfo"></p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
+</div>
+</main>
+<footer>Diese Seite fasst Arztbriefe in einfacher Sprache zusammen. Sie ersetzt kein Gespräch mit Ihren Ärztinnen und Ärzten. Maßgeblich ist immer das Original-Dokument im Ordner.</footer>
+<script>
+function erzeugeSeite(PERSON,BEFUNDE,LABOR,DIAGNOSEN){
+const KUM=(function(){var exports={};// Kumulativansicht der Laborwerte (Zeilen = Werte, Spalten = Datum). Ohne JavaScript lesbar.
+// Daten: const LABOR in index.html (vor dem ANZEIGE-Kommentar).
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GRUPPEN=[
+ ["Blutzucker",["HbA1c (%)","HbA1c (mmol/mol)","Glucose nüchtern (mmol/l)","Glucose nüchtern (mg/dl)","Glucose (mg/dl, NaF)"]],
+ ["Niere und Salze",["Kreatinin (µmol/l)","Kreatinin (mg/dl)","Kreatinin (Einheit nicht angegeben)","eGFR (ml/min/1,73 m²)","Harnstoff (mg/dl)","Harnsäure (mg/dl)","Natrium (mmol/l)","Kalium (mmol/l)","Calcium (mmol/l)"]],
+ ["Leber",["GOT/ASAT (µmol/sl)","GOT/ASAT (U/l)","GPT/ALAT (µmol/sl)","GPT/ALAT (U/l)","GGT (µmol/sl)","GGT (U/l)","GGT (Einheit nicht angegeben)","AP (U/l)","AP (Einheit nicht angegeben)","LDH (U/l)","Bilirubin gesamt (mg/dl)"]],
+ ["Blutbild",["Hämoglobin (mmol/l)","Hämoglobin (g/dl)","Hämatokrit (l/l)","Hämatokrit (%)","Erythrozyten (Tpt/l bzw. /pl)","Leukozyten (Gpt/l bzw. /nl)","Thrombozyten (Gpt/l bzw. /nl)","MCV (fl)","MCH (fmol)","MCH (pg)","MCHC (mmol/l)","MCHC (g/dl)","RDW-SD (fl)","Retikulozyten absolut (Gpt/l)","Retikulozyten relativ (%)","Hb-Gehalt Retikulozyten (fmol)"]],
+ ["Eisen, Entzündung, Gerinnung",["Ferritin (µg/l)","CRP (mg/dl)","CRP (Einheit nicht angegeben)","Quick (%)"]],
+ ["Urin",["Urin: Albumin (mg/l)","Urin: Kreatinin (mmol/l)","Urin: Albumin/Kreatinin (mg/mmol)","Urin-Sediment: Leukozyten (/µl)","Urin-Sediment: Erythrozyten (/µl)","Urin-Sediment: Bakterien"]],
+ ["Blutfette",["Cholesterin gesamt (mmol/l)","Cholesterin gesamt (mg/dl)","LDL-Cholesterin (mmol/l)","HDL-Cholesterin (mmol/l)","LDL/HDL-Quotient","Triglyceride (mmol/l)","Triglyceride (mg/dl)"]],
+ ["Schilddrüse",["TSH basal (µU/ml)"]]
+];
+const MARK={"true":"▲","*":"*","□":"□","°":"°"};
+const LEGENDE="Zeichen aus dem Original: ▲ = mit + als erhöht markiert · * = fett gedruckt · □ = umrahmt. ° = im Brief ohne Einheit gedruckt (laut Brief SI-Einheiten). Unter jedem Wert steht der Referenzbereich des jeweiligen Labors. Gleiche Werte in verschiedenen Einheiten (z. B. Hämoglobin in mmol/l und g/dl) stehen in getrennten Zeilen und sind nicht umgerechnet. Keine eigene Bewertung.";
+function daten(LABOR){
+  const spalten=[...LABOR].sort((a,b)=>b.datum.localeCompare(a.datum));
+  const alle=new Set();spalten.forEach(s=>s.werte.forEach(w=>alle.add(w[0])));
+  const bekannt=new Set(GRUPPEN.flatMap(g=>g[1]));
+  const rest=[...alle].filter(z=>!bekannt.has(z));
+  const gruppen=GRUPPEN.map(([t,z])=>[t,z.filter(x=>alle.has(x))]).filter(g=>g[1].length);
+  if(rest.length) gruppen.push(["Sonstiges",rest]);
+  return {spalten,gruppen};
+}
+function zelle(s,zeile){
+  const w=s.werte.find(x=>x[0]===zeile);
+  if(!w) return "<td class='leer'>–</td>";
+  const m=w[3]?(MARK[String(w[3])]||esc(w[3])):"";
+  return "<td"+(w[3]&&w[3]!=="°"?" class='mk'":"")+"><span class='v'>"+esc(w[1])+(m?" <b>"+m+"</b>":"")+"</span>"+(w[2]?"<span class='r'>"+esc(w[2])+"</span>":"")+"</td>";
+}
+function tabelle(spalten,gruppen,link){
+  let h="<table class='kum'><thead><tr><th class='p'>Wert (Einheit)</th>"+spalten.map(s=>"<th>"+(link?"<a href='"+link(s)+"'>":"")+esc(s.text)+(link?"</a>":"")+"</th>").join("")+"</tr></thead><tbody>";
+  gruppen.forEach(([t,zeilen])=>{
+    const sp=spalten.filter(s=>zeilen.some(z=>s.werte.some(w=>w[0]===z)));
+    if(!sp.length) return;
+    h+="<tr class='g'><th colspan='"+(spalten.length+1)+"'>"+esc(t)+"</th></tr>";
+    zeilen.forEach(z=>{h+="<tr><th class='p'>"+esc(z)+"</th>"+spalten.map(s=>zelle(s,z)).join("")+"</tr>";});
+  });
+  return h+"</tbody></table>";
+}
+function quellen(spalten){
+  return "<ul class='kq'>"+spalten.map(s=>"<li><b>"+esc(s.text)+"</b>: "+esc(s.labor)+"</li>").join("")+"</ul>";
+}
+// App/HTML: eine breite Tabelle, waagrecht scrollbar, erste Spalte fest
+exports.app=function(LABOR){
+  const {spalten,gruppen}=daten(LABOR);
+  return "<details class='kumbox' id='laborverlauf'><summary><span class='zeile'><span class='d'>"+esc(spalten[spalten.length-1].datum.slice(0,4))+"–"+esc(spalten[0].datum.slice(0,4))+"</span><span class='t'><b>Laborwerte im Verlauf (Tabelle)</b><span class='datum'><span class='ber'>Labor</span> alle "+spalten.length+" Blutabnahmen auf einen Blick</span></span></span></summary><div class='inhalt'>"+
+    "<p class='klein'>Zeilen = Werte, Spalten = Datum (neueste links). Zum Sehen weiterer Daten die Tabelle seitlich wischen.</p><div class='kumscroll'>"+tabelle(spalten,gruppen,null)+"</div><p class='klein'>"+esc(LEGENDE)+"</p><h3>Herkunft der Spalten</h3>"+quellen(spalten)+"</div></details>";
+};
+exports.css=`
+details.kumbox{border:2px solid var(--accent,#1f5f8b);border-radius:.6rem;margin:.6rem 0 1rem;background:#fff}
+details.kumbox>summary{list-style:none;cursor:pointer;padding:.6rem .7rem}
+details.kumbox>summary::-webkit-details-marker{display:none}
+details.kumbox .inhalt{padding:0 .6rem .8rem}
+.kumscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid #ccd}
+table.kum{border-collapse:collapse;font-size:.74rem;min-width:100%}
+table.kum th,table.kum td{border:1px solid #d5d9e0;padding:.25rem .35rem;vertical-align:top;text-align:left;white-space:nowrap}
+table.kum thead th{background:#eef3f8;position:sticky;top:0}
+table.kum th.p{position:sticky;left:0;background:#f7f9fb;white-space:normal;min-width:7rem;max-width:8rem;font-weight:600;z-index:1}
+table.kum tr.g th{background:#dde8f2;text-align:left;font-size:.85rem}
+table.kum td .v{display:block;font-weight:600}
+table.kum td .r{display:block;font-size:.72rem;color:#555}
+table.kum td.mk{background:#fff4e0}
+table.kum td.leer{color:#bbb;text-align:center}
+ul.kq{font-size:.8rem;padding-left:1.1rem}
+`;
+// PDF: schmale Seiten, daher Spalten in Blöcken zu je n Daten
+exports.pdf=function(LABOR,n){
+  n=n||4;const {spalten,gruppen}=daten(LABOR);
+  let h="<section id='laborverlauf' class='kumsec'><h2>Laborwerte im Verlauf</h2><p class='klein'>Zeilen = Werte, Spalten = Datum. Wegen der Seitenbreite in Abschnitten zu je "+n+" Blutabnahmen, neueste zuerst. Auf ein Datum tippen öffnet den Laborbefund.</p><p class='klein'>"+esc(LEGENDE)+"</p>";
+  for(let i=0;i<spalten.length;i+=n){
+    const sp=spalten.slice(i,i+n);
+    const gr=gruppen.map(([t,z])=>[t,z.filter(x=>sp.some(s=>s.werte.some(w=>w[0]===x)))]).filter(g=>g[1].length);
+    h+="<div class='kumblock'><div class='bt'>"+esc(sp[0].text)+" bis "+esc(sp[sp.length-1].text)+"</div>"+tabelle(sp,gr,s=>"#b-"+s.id)+"</div>";
+  }
+  return h+"<div class='box'><div class='bt'>Herkunft der Spalten</div>"+quellen(spalten)+"</div><p class='zurueck'><a href='#inhalt'>↑ Zurück zum Inhaltsverzeichnis</a></p></section>";
+};
+exports.pdfcss=`
+.kumsec{page-break-before:always}
+.kumblock{page-break-inside:avoid;margin:2mm 0 4mm}
+table.kum{border-collapse:collapse;width:100%;font-size:6.6pt;table-layout:fixed}
+table.kum th,table.kum td{border:.2mm solid #c9ced6;padding:.5mm .7mm;vertical-align:top;text-align:left;word-wrap:break-word}
+table.kum thead th{background:#eef3f8;font-size:5.8pt;white-space:nowrap}
+table.kum th.p{width:27%;background:#f7f9fb;font-weight:600}
+table.kum tr.g th{background:#dde8f2}
+table.kum td .v{display:block;font-weight:700}
+table.kum td .r{display:block;font-size:5.6pt;color:#555}
+table.kum td.mk{background:#fff4e0}
+table.kum td.leer{color:#bbb;text-align:center}
+ul.kq{font-size:7pt;padding-left:4mm}
+`;
+
+return exports;})();
+const DIA=(function(){var exports={};// Diagnosen-Übersicht aus const DIAGNOSEN (index.html). Nur Angaben aus den Originalen.
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const HINWEIS="Zusammengestellt aus den Arztbriefen dieser Sammlung, ohne eigene Bewertung. Widersprüche zwischen Briefen sind so wiedergegeben, wie sie im Original stehen. Maßgeblich sind die Originale.";
+function liste(D){return D.map(g=>"<h3>"+esc(g.gruppe)+"</h3><ul class='dg'>"+g.punkte.map(p=>"<li><span class='dt'>"+esc(p[0])+"</span><span class='dm'>"+esc(p[1])+" · laut: "+esc(p[2])+"</span></li>").join("")+"</ul>").join("");}
+exports.app=function(D){
+  return "<details class='kumbox' id='diagnosen'><summary><span class='zeile'><span class='d'>Übersicht</span><span class='t'><b>Diagnosen auf einen Blick</b><span class='datum'><span class='ber'>Übersicht</span> alle Erkrankungen mit Jahr und Quelle</span></span></span></summary><div class='inhalt'><p class='klein'>"+esc(HINWEIS)+"</p>"+liste(D)+"</div></details>";
+};
+exports.css=`
+ul.dg{padding-left:1.1rem;margin:.2rem 0 .8rem}
+ul.dg li{margin:.35rem 0}
+ul.dg .dt{display:block}
+ul.dg .dm{display:block;font-size:.8em;color:#555}
+`;
+exports.pdf=function(D){
+  return "<section id='diagnosen' class='kumsec'><h2>Diagnosen auf einen Blick</h2><p class='klein'>"+esc(HINWEIS)+"</p>"+liste(D)+"<p class='zurueck'><a href='#inhalt'>↑ Zurück zum Inhaltsverzeichnis</a></p></section>";
+};
+exports.pdfcss=`
+#diagnosen h3{font-size:9pt;margin:3mm 0 1mm;color:#1f5f8b}
+ul.dg{padding-left:4mm;margin:0 0 2mm;font-size:8.5pt}
+ul.dg li{margin:1mm 0;page-break-inside:avoid}
+ul.dg .dt{display:block}
+ul.dg .dm{display:block;font-size:7pt;color:#555}
+`;
+
+return exports;})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const liste=a=>"<ul class='punkte'>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
+const BEREICH_STD={};
+BEFUNDE.forEach(b=>{if(!b.bereich)b.bereich=BEREICH_STD[b.id]||"Sonstiges";});
+const BEREICHE=[...new Set(BEFUNDE.map(b=>b.bereich))].sort();
+const JAHRE=[...new Set(BEFUNDE.map(b=>b.datum.slice(0,4)))].sort().reverse();
+const sortiert=[...BEFUNDE].sort((a,b)=>b.datum.localeCompare(a.datum));
+function mailText(b){
+  const L=[];
+  if(b.familie===true){ if(b.hinweisPerson) L.push(b.hinweisPerson); }
+  else L.push("Patientin: "+PERSON.name+", geb. "+PERSON.geboren);
+  L.push("Befund: "+b.titel,"Datum: "+b.datumText,"Fachgebiet/Einrichtung: "+b.fachgebiet,"","Ergebnis: "+b.ergebnis);
+  if(b.fachdetails&&b.fachdetails.length){L.push("","Angaben aus dem Originalbefund:");b.fachdetails.forEach(x=>L.push("- "+x));}
+  if(b.werte){L.push("",b.werte.titel+":");b.werte.zeilen.forEach(z=>L.push("- "+z[0]+": "+z[1]+(z[2]&&z[2]!=="–"?" (Ref. "+z[2]+")":"")+(z[3]===true?" erhöht":z[3]?" (im Original markiert)":"")));}
+  if(b.quellen&&b.quellen.length){L.push("","Quelle:");b.quellen.forEach(x=>L.push("- "+x));}
+  L.push("","Hinweis: Zusammenfassung aus dem Originaldokument; maßgeblich ist das Original. Das Original kann ich bei Bedarf nachreichen.");
+  return L.join("\n");
+}
+const MAXBODY=1800;
+function mailLink(b,text){
+  let body=text;
+  if(body.length>MAXBODY){const k=body.slice(0,MAXBODY);body=k.slice(0,k.lastIndexOf("\n"))+"\n\n[Text gekürzt, weil E-Mail-Links nur begrenzt lang sein dürfen. Vollständiger Text: auf der Befund-Seite \"Text kopieren\" tippen und hier einfügen.]";}
+  const enc=t=>encodeURIComponent(t).replace(/%0A/g,"%0D%0A");
+  return "mailto:?subject="+enc("Befund: "+b.titel+" ("+b.datumText+")")+"&body="+enc(body);
+}
+function mailBlock(b){
+  const t=mailText(b);
+  return "<div class='karte mailbox'><h3>An Arzt oder Ärztin schicken</h3><div class='mailknoepfe'><a class='knopf mail' href='"+esc(mailLink(b,t))+"'>✉ Per E-Mail senden</a><button type='button' class='kopie' hidden>Text kopieren</button></div><textarea class='mailtext' hidden readonly>"+esc(t)+"</textarea><p class='klein'>Öffnet Ihr Mailprogramm mit fertigem Text. Die Adresse der Praxis tragen Sie dort selbst ein und prüfen den Text vor dem Senden. Achtung: Normale E-Mail ist nicht verschlüsselt. Wenn sich das Mailprogramm nicht öffnet: „Text kopieren“ und in eine neue E-Mail einfügen.</p><p class='kopiert klein' aria-live='polite'></p></div>";
+}
+function detail(b){
+  let h="<details class='bef' id='"+b.id+"' data-bereich='"+esc(b.bereich)+"' data-jahr='"+b.datum.slice(0,4)+"' data-kw='"+esc(b.stichworte||"")+"'><summary><span class='zeile'><span class='d'>"+esc(b.datumText)+"</span><span class='t'><b>"+(b.familie===true?"<span class='etikett'>Familie</span> ":"")+esc(b.titel)+"</b><span class='datum'><span class='ber'>"+esc(b.bereich)+"</span> "+esc(b.fachgebiet)+"</span></span><span class='kw'>"+esc(b.stichworte||"")+"</span><span class='auf' aria-hidden='true'></span></span></summary><div class='inhalt'><div class='karte kopf'>"+(b.familie===true?"<span class='etikett'>Familie</span>":"")+"<h2>"+esc(b.titel)+"</h2><div class='datum'>"+esc(b.fachgebiet)+" · "+esc(b.datumText)+"</div>"+
+    (b.hinweisPerson?"<div class='hinweis' style='margin-top:.8rem'>"+esc(b.hinweisPerson)+"</div>":"")+
+    "<h3>Das Ergebnis</h3><div class='ergebnis'>"+esc(b.ergebnis)+"</div></div>";
+  if(b.einfach) h+="<div class='karte nurlaie'><h3>Was bedeutet das?</h3>"+liste(b.einfach)+"</div>";
+  if(b.abschnitte) b.abschnitte.forEach(a=>h+="<div class='karte'><h3>"+esc(a.titel)+"</h3>"+liste(a.punkte)+"</div>");
+  if(b.werte){const w=b.werte;h+="<div class='karte'><h3>"+esc(w.titel)+"</h3><table><tr><th>Wert</th><th>Ergebnis</th><th>Norm</th></tr>"+
+    w.zeilen.map(z=>"<tr"+(z[3]?" class='auff'":"")+"><td>"+esc(z[0])+"</td><td>"+esc(z[1])+(z[3]===true?" ▲":z[3]?" "+esc(z[3]):"")+"</td><td>"+esc(z[2])+"</td></tr>").join("")+"</table><p>"+esc(w.hinweis)+"</p></div>";}
+  if(b.vorsorge){const v=b.vorsorge;h+="<div class='karte'><h3>Empfohlene Vorsorge</h3><p>"+esc(v.einleitung)+"</p>"+liste(v.punkte)+"<p>"+esc(v.dauer)+"</p><div class='hinweis'>"+esc(v.besprechen)+"</div></div>";}
+  if(Array.isArray(b.familie)) h+="<div class='karte'><h3>Angaben zur Familie</h3>"+liste(b.familie)+"</div>";
+  if(b.vorgeschichte) h+="<div class='karte'><h3>Vorgeschichte (laut Brief)</h3>"+liste(b.vorgeschichte)+"</div>";
+  if(b.begriffe) h+="<div class='karte nurlaie'><h3>Begriffe einfach erklärt</h3><dl>"+b.begriffe.map(([t,d])=>"<dt>"+esc(t)+"</dt><dd>"+esc(d)+"</dd>").join("")+"</dl></div>";
+  h+="<div class='karte'><h3>Woher stammen die Angaben?</h3>"+liste(b.quellen||[]);
+  h+="</div>";
+  if(b.fachdetails) h+="<div class='karte nurprofi'><h3>Originalangaben (Fachsprache)</h3><div class='fach'>"+liste(b.fachdetails)+"</div></div>";
+  h+=mailBlock(b);
+  return h+"<p><button type='button' class='zu' hidden>&uarr; Befund schließen</button></p></div></details>";
+}
+const uebersicht="<div class='kopfzeile' aria-hidden='true'><span>Datum</span><span>Befund</span><span>Stichworte</span></div><div id='liste'>"+sortiert.map(detail).join("\n")+"</div><p id='keine' class='hinweis' hidden>Keine Treffer. Bitte ein anderes Wort versuchen.</p>";
+
+return {BEREICHE:BEREICHE,JAHRE:JAHRE,html:(DIAGNOSEN.length?DIA.app(DIAGNOSEN):'')+(LABOR.length?KUM.app(LABOR):'')+uebersicht};}
+function startBedienung(){
+  var q=document.getElementById('q'),form=document.getElementById('suchform'),info=document.getElementById('treffer'),keine=document.getElementById('keine');
+  var befs=[].slice.call(document.querySelectorAll('details.bef'));
+  var fber=document.getElementById('f-ber'),fjahr=document.getElementById('f-jahr');
+  [fber,fjahr].forEach(function(x){x.addEventListener('change',function(){filtern();});x.addEventListener('input',function(){filtern();});});
+  document.getElementById('suchbereich').hidden=false;
+  function norm(t){return (t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');}
+  var texte=befs.map(function(d){return ' '+norm(d.textContent+' '+d.getAttribute('data-kw')).replace(/[^a-z0-9]+/g,' ')+' ';});
+  function passt(t,x){x=x.replace(/[^a-z0-9]+/g,' ').trim();if(!x)return true;return x.length<=3?t.indexOf(' '+x)>=0:t.indexOf(x)>=0;}
+  var letzte=null;
+  function filtern(){
+    var v=q.value+'|'+fber.value+'|'+fjahr.value;if(v===letzte)return;letzte=v;v=q.value;
+    var fb=fber.value,fj=fjahr.value;
+    var w=norm(v).split(/s+/).filter(Boolean),n=0,einer=null;
+    befs.forEach(function(d,i){var ok=(!fb||d.getAttribute('data-bereich')===fb)&&(!fj||d.getAttribute('data-jahr')===fj)&&w.every(function(x){return passt(texte[i],x);});d.hidden=!ok;if(ok){n++;einer=d;}});
+    keine.hidden=n>0;
+    info.textContent=(w.length||fb||fj)?(n===1?'1 Befund passt':n+' von '+befs.length+' Befunden passen'):'';
+    if((w.length||fb||fj)&&n===1)einer.open=true;
+  }
+  ['input','keyup','search','change','compositionend','paste','cut'].forEach(function(e){q.addEventListener(e,function(){setTimeout(filtern,0);});});
+  form.addEventListener('submit',function(e){e.preventDefault();letzte=null;filtern();q.blur();});
+  setInterval(function(){if(document.activeElement===q)filtern();},400);
+  befs.forEach(function(d){
+    var s=d.querySelector('summary'),zu=d.querySelector('button.zu');
+    var kb=d.querySelector('button.kopie'),ta=d.querySelector('textarea.mailtext'),ok=d.querySelector('p.kopiert');
+    if(kb){kb.hidden=false;kb.addEventListener('click',function(){
+      function fertig(){ok.textContent='Text kopiert. Jetzt in eine neue E-Mail einfügen.';}
+      function alt(){ta.hidden=false;ta.style.cssText='width:100%;height:12rem;font:inherit;font-size:.9rem';ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length);}catch(e){}var r=false;try{r=document.execCommand('copy');}catch(e){}ok.textContent=r?'Text kopiert. Jetzt in eine neue E-Mail einfügen.':'Bitte den markierten Text kopieren.';}
+      try{navigator.clipboard.writeText(ta.value).then(fertig,alt);}catch(e){alt();}
+    });}
+    zu.hidden=false;zu.addEventListener('click',function(){d.open=false;try{s.scrollIntoView({block:'nearest'});}catch(e){s.scrollIntoView();}});
+  });
+  window.addEventListener('beforeprint',function(){befs.forEach(function(d){d.open=true;});});
+  var h=(location.hash||'').slice(1);if(h){var z=document.getElementById(h);if(z&&z.tagName==='DETAILS')z.open=true;}
+}
+(function(){
+  var KEY='meine-befunde-daten';
+  var laden=document.getElementById('laden'),app=document.getElementById('app'),fehler=document.getElementById('ladefehler');
+  function pruefen(t){
+    var d;try{d=JSON.parse(String(t).replace(/^\uFEFF/,'').trim());}catch(e){throw new Error('Die Datei ist keine gültige Befund-Datei.');}
+    if(!d||d.format!=='meine-befunde'||!Array.isArray(d.BEFUNDE)) throw new Error('Die Datei ist keine Befund-Datei für diese Seite.');
+    return d;
+  }
+  function zeigen(d){
+    var s=erzeugeSeite(d.PERSON||{},d.BEFUNDE,d.LABOR||[],d.DIAGNOSEN||[]);
+    var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+    document.getElementById('f-ber').insertAdjacentHTML('beforeend',s.BEREICHE.map(function(x){return '<option>'+esc(x)+'</option>';}).join(''));
+    document.getElementById('f-jahr').insertAdjacentHTML('beforeend',s.JAHRE.map(function(x){return '<option>'+esc(x)+'</option>';}).join(''));
+    document.getElementById('inhalt').innerHTML=s.html;
+    var p=d.PERSON||{};document.getElementById('person').textContent=(p.name||'')+(p.geboren?', geboren am '+p.geboren:'');
+    document.getElementById('standinfo').textContent='Befunde gespeichert auf diesem Gerät'+(d.stand?' (Stand der Datei: '+d.stand+')':'')+'.';
+    laden.hidden=true;app.hidden=false;startBedienung();
+  }
+  function uebernehmen(t){
+    fehler.hidden=true;var d;
+    try{d=pruefen(t);}catch(e){fehler.textContent=e.message;fehler.hidden=false;return;}
+    var gespeichert=false;try{localStorage.setItem(KEY,JSON.stringify(d));gespeichert=localStorage.getItem(KEY)!==null;}catch(e){}
+    if(gespeichert){location.reload();}else{zeigen(d);var si=document.getElementById('standinfo');si.textContent='Hinweis: Dieser Browser erlaubt kein Speichern. Die Datei muss beim nächsten Öffnen erneut geladen werden.';}
+  }
+  document.getElementById('dateiwahl').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){uebernehmen(r.result);};r.onerror=function(){fehler.textContent='Die Datei konnte nicht gelesen werden.';fehler.hidden=false;};
+    r.readAsText(f,'utf-8');this.value='';
+  });
+  document.getElementById('b-einfuegen').addEventListener('click',function(){uebernehmen(document.getElementById('einfuegen').value);});
+  document.getElementById('b-neu').addEventListener('click',function(){app.hidden=true;laden.hidden=false;window.scrollTo(0,0);});
+  document.getElementById('b-loeschen').addEventListener('click',function(){
+    if(!window.confirm('Alle Befunde von diesem Gerät löschen? Die Befund-Datei selbst bleibt erhalten.'))return;
+    try{localStorage.removeItem(KEY);}catch(e){}location.reload();
+  });
+  var roh=null;try{roh=localStorage.getItem(KEY);}catch(e){}
+  if(roh){try{zeigen(pruefen(roh));return;}catch(e){}}
+  laden.hidden=false;
+})();
+</script>
+</body>
+</html>
