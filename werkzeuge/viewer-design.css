@@ -88,3 +88,10 @@ mark.such.aktiv{background:#f6a623;outline:2px solid #9a5b00}
 #verwalten button{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 #verwalten #b-loeschen{border-color:#a33a2a;color:#a33a2a}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Feinschliff: doppelte Etiketten weg, kürzere Zeilen am großen Bildschirm */
+details.kumbox .zeile .datum .ber{display:none}
+details.kumbox .zeile .d{color:var(--gruen2)}
+main,footer{max-width:38rem}
+header{text-align:left}
+@media(min-width:700px){header{padding-left:calc((100% - 38rem)/2 + 1.1rem);padding-right:calc((100% - 38rem)/2 + 1.1rem)}}
+#verwalten .klein{font-size:.85rem}

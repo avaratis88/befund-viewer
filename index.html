@@ -225,6 +225,13 @@ mark.such.aktiv{background:#f6a623;outline:2px solid #9a5b00}
 #verwalten button{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 #verwalten #b-loeschen{border-color:#a33a2a;color:#a33a2a}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Feinschliff: doppelte Etiketten weg, kürzere Zeilen am großen Bildschirm */
+details.kumbox .zeile .datum .ber{display:none}
+details.kumbox .zeile .d{color:var(--gruen2)}
+main,footer{max-width:38rem}
+header{text-align:left}
+@media(min-width:700px){header{padding-left:calc((100% - 38rem)/2 + 1.1rem);padding-right:calc((100% - 38rem)/2 + 1.1rem)}}
+#verwalten .klein{font-size:.85rem}
 
 </style>
 </head>
@@ -253,7 +260,7 @@ mark.such.aktiv{background:#f6a623;outline:2px solid #9a5b00}
 <div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div id="tnav" hidden><button type="button" id="t-vor" aria-label="Voriger Treffer">◀ Voriger</button><span id="t-zahl" aria-live="polite"></span><button type="button" id="t-nach" aria-label="Nächster Treffer">Nächster ▶</button></div><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option></select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option></select></div><p id="treffer" aria-live="polite"></p></div>
 <p>Tippen Sie auf eine Zeile, um den Befund zu öffnen. Nochmal tippen schließt ihn. Der neueste steht oben.</p>
 <div id="inhalt"></div>
-<div id="verwalten"><p class="klein" id="standinfo"></p><p class="klein">Seitenversion 17.12.2026-70130b · aktualisiert sich beim Öffnen automatisch.</p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
+<div id="verwalten"><p class="klein" id="standinfo"></p><p class="klein">Seitenversion 17.12.2026-072b9e · aktualisiert sich beim Öffnen automatisch.</p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
 </div>
 </main>
 <footer>Diese Seite fasst Arztbriefe in einfacher Sprache zusammen. Sie ersetzt kein Gespräch mit Ihren Ärztinnen und Ärzten. Maßgeblich ist immer das Original-Dokument im Ordner.</footer>
