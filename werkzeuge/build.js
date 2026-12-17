@@ -57,7 +57,8 @@ const extraCss=`
 .modus label{flex:1;text-align:center;padding:.7rem .5rem;border:2px solid var(--accent);border-radius:.6rem;font-weight:700;color:var(--accent);background:#fff;cursor:pointer;min-height:3rem}
 #m-laie:checked~.modus .ml,#m-profi:checked~.modus .mp{background:var(--accent);color:#fff}
 #m-laie:focus-visible~.modus .ml,#m-profi:focus-visible~.modus .mp{outline:4px solid #f2b705}
-#m-laie:checked~#liste .nurprofi,#m-profi:checked~#liste .nurlaie{display:none}
+#m-laie:checked~#liste .nurprofi,#m-profi:checked~#liste .nurlaie,#m-laie:checked~#inhalt .nurprofi,#m-profi:checked~#inhalt .nurlaie,#m-laie:checked~.modushinweis .nurprofi,#m-profi:checked~.modushinweis .nurlaie{display:none}
+#m-profi:checked~#inhalt .fach{color:var(--ink);font-size:1rem}
 #m-profi:checked~#liste .fach{color:var(--ink);font-size:1rem}
 .suche{position:relative;top:0;z-index:5;background:var(--bg);padding:.6rem 0;margin:0 -.2rem}
 .suche form{display:flex;gap:.4rem}

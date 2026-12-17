@@ -95,3 +95,4 @@ main,footer{max-width:38rem}
 header{text-align:left}
 @media(min-width:700px){header{padding-left:calc((100% - 38rem)/2 + 1.1rem);padding-right:calc((100% - 38rem)/2 + 1.1rem)}}
 #verwalten .klein{font-size:.85rem}
+.modushinweis{margin:-.4rem 0 .8rem;font-size:.9rem;color:var(--accent);font-weight:600}

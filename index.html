@@ -59,7 +59,8 @@
 .modus label{flex:1;text-align:center;padding:.7rem .5rem;border:2px solid var(--accent);border-radius:.6rem;font-weight:700;color:var(--accent);background:#fff;cursor:pointer;min-height:3rem}
 #m-laie:checked~.modus .ml,#m-profi:checked~.modus .mp{background:var(--accent);color:#fff}
 #m-laie:focus-visible~.modus .ml,#m-profi:focus-visible~.modus .mp{outline:4px solid #f2b705}
-#m-laie:checked~#liste .nurprofi,#m-profi:checked~#liste .nurlaie{display:none}
+#m-laie:checked~#liste .nurprofi,#m-profi:checked~#liste .nurlaie,#m-laie:checked~#inhalt .nurprofi,#m-profi:checked~#inhalt .nurlaie,#m-laie:checked~.modushinweis .nurprofi,#m-profi:checked~.modushinweis .nurlaie{display:none}
+#m-profi:checked~#inhalt .fach{color:var(--ink);font-size:1rem}
 #m-profi:checked~#liste .fach{color:var(--ink);font-size:1rem}
 .suche{position:relative;top:0;z-index:5;background:var(--bg);padding:.6rem 0;margin:0 -.2rem}
 .suche form{display:flex;gap:.4rem}
@@ -232,6 +233,7 @@ main,footer{max-width:38rem}
 header{text-align:left}
 @media(min-width:700px){header{padding-left:calc((100% - 38rem)/2 + 1.1rem);padding-right:calc((100% - 38rem)/2 + 1.1rem)}}
 #verwalten .klein{font-size:.85rem}
+.modushinweis{margin:-.4rem 0 .8rem;font-size:.9rem;color:var(--accent);font-weight:600}
 
 </style>
 </head>
@@ -256,11 +258,11 @@ header{text-align:left}
 <div id="app" hidden>
 <p id="aktualhinweis" class="hinweis" hidden></p>
 <input type="radio" name="modus" id="m-laie" class="mr" checked><input type="radio" name="modus" id="m-profi" class="mr">
-<div class="modus" role="group" aria-label="Darstellung"><label for="m-laie" class="ml">Einfach erklärt</label><label for="m-profi" class="mp">Professionell</label></div>
+<div class="modus" role="group" aria-label="Darstellung"><label for="m-laie" class="ml">Einfach erklärt</label><label for="m-profi" class="mp">Professionell</label></div><p class="modushinweis"><span class="nurlaie">Geöffnete Befunde zeigen Erklärungen in einfacher Sprache.</span><span class="nurprofi">Geöffnete Befunde zeigen die Originalangaben aus dem Arztbrief (Fachsprache).</span></p>
 <div class="suche" id="suchbereich" hidden><form id="suchform" role="search" action="#"><label for="q" class="unsichtbar">Suchen</label><input id="q" name="q" type="search" placeholder="Suchen, z. B. Schrittmacher" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Suchen</button></form><div id="tnav" hidden><button type="button" id="t-vor" aria-label="Voriger Treffer">◀ Voriger</button><span id="t-zahl" aria-live="polite"></span><button type="button" id="t-nach" aria-label="Nächster Treffer">Nächster ▶</button></div><div class="filter"><label for="f-ber">Bereich</label><select id="f-ber"><option value="">Alle Bereiche</option></select><label for="f-jahr">Jahr</label><select id="f-jahr"><option value="">Alle Jahre</option></select></div><p id="treffer" aria-live="polite"></p></div>
 <p>Tippen Sie auf eine Zeile, um den Befund zu öffnen. Nochmal tippen schließt ihn. Der neueste steht oben.</p>
 <div id="inhalt"></div>
-<div id="verwalten"><p class="klein" id="standinfo"></p><p class="klein">Seitenversion 17.12.2026-072b9e · aktualisiert sich beim Öffnen automatisch.</p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
+<div id="verwalten"><p class="klein" id="standinfo"></p><p class="klein">Seitenversion 17.12.2026-50fc65 · aktualisiert sich beim Öffnen automatisch.</p><button type="button" id="b-neu">Neue Befund-Datei laden</button><button type="button" id="b-loeschen">Befunde von diesem Gerät löschen</button></div>
 </div>
 </main>
 <footer>Diese Seite fasst Arztbriefe in einfacher Sprache zusammen. Sie ersetzt kein Gespräch mit Ihren Ärztinnen und Ärzten. Maßgeblich ist immer das Original-Dokument im Ordner.</footer>
