@@ -27,20 +27,21 @@ let viewer=`<!DOCTYPE html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Befunde">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#1f5f8b">
+<meta name="theme-color" content="#1d5a3c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Meine Befunde</title>
 <style>${css}
-#laden{background:#fff;border:2px solid var(--accent,#1f5f8b);border-radius:.8rem;padding:1rem;margin:1rem 0}
+#laden{background:#fff;border:2px solid var(--accent,#1d5a3c);border-radius:.8rem;padding:1rem;margin:1rem 0}
 #laden h2{margin-top:0}
-#laden .knopf,#verwalten button{display:block;width:100%;text-align:center;padding:.9rem;font:inherit;font-weight:700;border-radius:.6rem;border:2px solid var(--accent,#1f5f8b);background:var(--accent,#1f5f8b);color:#fff;margin:.6rem 0;cursor:pointer}
-#verwalten button{background:#fff;color:var(--accent,#1f5f8b)}
+#laden .knopf,#verwalten button{display:block;width:100%;text-align:center;padding:.9rem;font:inherit;font-weight:700;border-radius:.6rem;border:2px solid var(--accent,#1d5a3c);background:var(--accent,#1d5a3c);color:#fff;margin:.6rem 0;cursor:pointer}
+#verwalten button{background:#fff;color:var(--accent,#1d5a3c)}
 #laden textarea{width:100%;height:7rem;font:inherit;font-size:.85rem;box-sizing:border-box}
 #laden .fehler{color:#a00;font-weight:700}
 #dateiwahl{position:absolute;opacity:0;width:1px;height:1px}
 #verwalten{margin:2rem 0 1rem;border-top:1px solid #ccc;padding-top:1rem}
+${fs.readFileSync(__dirname+"/viewer-design.css","utf8")}
 </style>
 </head>
 <body id="start">
@@ -137,7 +138,7 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const k=r.clone();caches.open(CACHE).then(c=>c.put(e.request,k));}return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true})));});
 `);
 console.log('Version',VERSION);
-fs.writeFileSync(DIR+'viewer/manifest.webmanifest',JSON.stringify({name:"Meine Befunde",short_name:"Befunde",start_url:"./",scope:"./",display:"standalone",background_color:"#ffffff",theme_color:"#1f5f8b",lang:"de",icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]},null,1));
+fs.writeFileSync(DIR+'viewer/manifest.webmanifest',JSON.stringify({name:"Meine Befunde",short_name:"Befunde",start_url:"./",scope:"./",display:"standalone",background_color:"#ffffff",theme_color:"#1d5a3c",lang:"de",icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]},null,1));
 // Datenschutz-Prüfung: keine Personendaten im Viewer
 const verboten=[D.PERSON.name,D.PERSON.geboren,...D.PERSON.name.split(' '),D.PERSON.geboren.slice(-4)];
 const treffer=verboten.filter(w=>w&&viewer.includes(w));
